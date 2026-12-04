@@ -4,7 +4,6 @@ import type { ConverterRegistry } from './registry.js';
 import { handleInstall } from '../converters/install.js';
 import { handleCache } from '../converters/cache.js';
 import { handleInit } from '../converters/init.js';
-import { handlePack } from '../converters/pack.js';
 import { handlePatch } from '../converters/patch.js';
 import { handleApproveBuilds } from '../converters/approve-builds.js';
 import { handleDiff } from '../converters/diff.js';
@@ -46,7 +45,7 @@ export function configureDefaultRegistry(registry: ConverterRegistry): Converter
     );
 
   // === 1:1 PASSTHROUGH & ALIAS COMMANDS ===
-  registry.passthrough('outdated', 'prune', 'pkg', 'edit');
+  registry.passthrough('outdated', 'prune', 'pkg', 'edit', 'pack');
   registry.command(['update', 'up', 'upgrade', 'u', 'udpate'], 'update');
   registry.command(['why', 'explain'], 'why');
   registry.command(['view', 'info', 'show', 'v'], 'view');
@@ -174,7 +173,6 @@ export function configureDefaultRegistry(registry: ConverterRegistry): Converter
 
   registry.command(['cache']).handle(handleCache);
   registry.command(['init', 'create', 'innit']).handle(handleInit);
-  registry.command(['pack']).handle(handlePack);
   registry.command(['patch', 'patch-commit']).handle(handlePatch);
   registry
     .command(['approve-scripts', 'deny-scripts', 'approve-builds', 'install-scripts'])

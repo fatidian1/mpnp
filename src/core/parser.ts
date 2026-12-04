@@ -41,6 +41,21 @@ const FLAGS_WITH_ARGUMENT = new Set([
   'minimum-release-age-exclude',
   'new-version',
   'find-by',
+  'allow-build',
+  'preid',
+  'tag-version-prefix',
+  'edit-dir',
+  'patches-dir',
+  'ignore',
+  'out',
+  'pack-gzip-level',
+  'cpu',
+  'os',
+  'libc',
+  'save-prefix',
+  'save-catalog-name',
+  'location',
+  'npmrc-auth-file',
 ]);
 
 export function parseArgs(rawTokens: readonly string[], pm: PackageManager = PackageManager.NPM): Command {

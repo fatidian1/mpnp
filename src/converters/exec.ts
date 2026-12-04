@@ -2,11 +2,17 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { spawn } from 'node:child_process';
 import type { Command } from '../core/command.js';
+import type { CommandParam } from '../core/param.js';
 import type { ConversionContext, ConversionResult, ExecutionContext } from '../types/index.js';
 
-export function handleExec(command: Command, _ctx: ConversionContext): ConversionResult {
+export function handleExec(
+  command: Command,
+  _ctx: ConversionContext,
+  translate: (cmd: Command) => CommandParam[]
+): ConversionResult {
   const positionals = command.getPositionals();
   const pkgFlag = command.getFlagValue('package') || command.getFlagValue('p');
+  const translatedFlags = translate(command).filter((p) => p.isFlag && !p.matchesName('package', 'p'));
 
   return {
     type: 'custom',
@@ -25,7 +31,7 @@ export function handleExec(command: Command, _ctx: ConversionContext): Conversio
       const existsLocally = existsSync(localBinPath);
 
       const subCommand = existsLocally ? 'exec' : 'dlx';
-      const pnpmArgs: string[] = [subCommand];
+      const pnpmArgs: string[] = [subCommand, ...translatedFlags.map((p) => p.toArgString())];
 
       if (!existsLocally && pkgFlag) {
         pnpmArgs.push('--package', pkgFlag);

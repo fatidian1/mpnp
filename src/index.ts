@@ -8,5 +8,4 @@ export * from './core/flags.js';
 export * from './core/registry.js';
 export * from './core/executor.js';
 export * from './config/versions.js';
-export * from './utils/tarball.js';
 export * from './converters/index.js';

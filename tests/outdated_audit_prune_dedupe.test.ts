@@ -32,6 +32,24 @@ describe('Outdated, Audit, Prune, Dedupe, List', () => {
     }
   });
 
+  it('forwards pnpm audit subcommands (deprecations, engines, signatures) and --ignore', async () => {
+    for (const sub of ['deprecations', 'engines', 'signatures']) {
+      const cmd = parseArgs(['audit', sub, '--json']);
+      const result = await registry.convert(cmd);
+      expect(result.type).toBe('pnpm');
+      if (result.type === 'pnpm') {
+        expect(result.command.toString()).toBe(`pnpm audit ${sub} --json`);
+      }
+    }
+
+    const ignoredCmd = parseArgs(['audit', '--ignore', 'GHSA-xxxx-yyyy-zzzz']);
+    const ignoredRes = await registry.convert(ignoredCmd);
+    expect(ignoredRes.type).toBe('pnpm');
+    if (ignoredRes.type === 'pnpm') {
+      expect(ignoredRes.command.toString()).toBe('pnpm audit --ignore=GHSA-xxxx-yyyy-zzzz');
+    }
+  });
+
   it('translates npm prune --production to pnpm prune --prod', async () => {
     const cmd = parseArgs(['prune', '--production']);
     const result = await registry.convert(cmd);

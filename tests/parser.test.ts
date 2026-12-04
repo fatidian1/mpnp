@@ -74,5 +74,32 @@ describe('parseArgs', () => {
     const cmdFindBy = parseArgs(['why', 'react', '--find-by', 'myFinder']);
     expect(cmdFindBy.getFlagValue('find-by')).toBe('myFinder');
     expect(cmdFindBy.getPositionals()).toEqual(['react']);
+
+    const cmdAllowBuild = parseArgs(['add', 'esbuild', '--allow-build', 'esbuild,sharp']);
+    expect(cmdAllowBuild.getFlagValue('allow-build')).toBe('esbuild,sharp');
+    expect(cmdAllowBuild.getPositionals()).toEqual(['esbuild']);
+
+    const cmdVersion = parseArgs(['version', 'prerelease', '--preid', 'rc', '--tag-version-prefix', 'pkg-v']);
+    expect(cmdVersion.getFlagValue('preid')).toBe('rc');
+    expect(cmdVersion.getFlagValue('tag-version-prefix')).toBe('pkg-v');
+    expect(cmdVersion.getPositionals()).toEqual(['prerelease']);
+
+    const cmdPatch = parseArgs(['patch', 'lodash', '--edit-dir', './patches/lodash']);
+    expect(cmdPatch.getFlagValue('edit-dir')).toBe('./patches/lodash');
+    expect(cmdPatch.getPositionals()).toEqual(['lodash']);
+
+    const cmdPatchCommit = parseArgs(['patch-commit', './patches/lodash', '--patches-dir', './custom-patches']);
+    expect(cmdPatchCommit.getFlagValue('patches-dir')).toBe('./custom-patches');
+    expect(cmdPatchCommit.getPositionals()).toEqual(['./patches/lodash']);
+
+    const cmdAudit = parseArgs(['audit', '--ignore', 'GHSA-1234-5678-90ab']);
+    expect(cmdAudit.getFlagValue('ignore')).toBe('GHSA-1234-5678-90ab');
+    expect(cmdAudit.getPositionals()).toEqual([]);
+
+    const cmdPlatform = parseArgs(['install', '--cpu', 'x64', '--os', 'linux', '--libc', 'glibc']);
+    expect(cmdPlatform.getFlagValue('cpu')).toBe('x64');
+    expect(cmdPlatform.getFlagValue('os')).toBe('linux');
+    expect(cmdPlatform.getFlagValue('libc')).toBe('glibc');
+    expect(cmdPlatform.getPositionals()).toEqual([]);
   });
 });
