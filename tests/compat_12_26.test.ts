@@ -74,4 +74,48 @@ describe('pnpm 12.23–12.26 Compatibility', () => {
       expect(configRes.command.toString()).toBe('pnpm config set -g globalPackagesConfig.virtualStoreType project');
     }
   });
+
+  it('drops --force/-f on unsupported commands like explain/why/list/outdated while keeping it where pnpm supports it', async () => {
+    const explainCmd = parseArgs(['explain', 'react-native-vector-icons', '--json', '--force']);
+    const explainRes = await registry.convert(explainCmd);
+    expect(explainRes.type).toBe('pnpm');
+    if (explainRes.type === 'pnpm') {
+      expect(explainRes.command.toString()).toBe('pnpm why react-native-vector-icons --json');
+    }
+
+    const lsCmd = parseArgs(['ls', '-f', '--quiet']);
+    const lsRes = await registry.convert(lsCmd);
+    expect(lsRes.type).toBe('pnpm');
+    if (lsRes.type === 'pnpm') {
+      expect(lsRes.command.toString()).toBe('pnpm list --loglevel=warn');
+    }
+
+    const installCmd = parseArgs(['install', '-f', '--verbose']);
+    const installRes = await registry.convert(installCmd);
+    expect(installRes.type).toBe('pnpm');
+    if (installRes.type === 'pnpm') {
+      expect(installRes.command.toString()).toBe('pnpm install --force --loglevel=debug');
+    }
+
+    const publishCmd = parseArgs(['publish', '--force']);
+    const publishRes = await registry.convert(publishCmd);
+    expect(publishRes.type).toBe('pnpm');
+    if (publishRes.type === 'pnpm') {
+      expect(publishRes.command.toString()).toBe('pnpm publish --force');
+    }
+
+    const initCmd = parseArgs(['init', '-f']);
+    const initRes = await registry.convert(initCmd);
+    expect(initRes.type).toBe('pnpm');
+    if (initRes.type === 'pnpm') {
+      expect(initRes.command.toString()).toBe('pnpm init --yes');
+    }
+
+    const versionCmd = parseArgs(['version', 'patch', '--force']);
+    const versionRes = await registry.convert(versionCmd);
+    expect(versionRes.type).toBe('pnpm');
+    if (versionRes.type === 'pnpm') {
+      expect(versionRes.command.toString()).toBe('pnpm version patch --no-git-checks');
+    }
+  });
 });

@@ -31,6 +31,8 @@ export function configureDefaultRegistry(registry: ConverterRegistry): Converter
     .flag('save-optional', () => '-O')
     .flag('searchlimit', (val) => (val !== undefined ? `--search-limit=${val}` : '--search-limit'))
     .flag('cache', (val) => (val !== undefined ? `--cache-dir=${val}` : '--cache-dir'))
+    .flag(['quiet', 'q'], () => '--loglevel=warn')
+    .flag('verbose', () => '--loglevel=debug')
     .dropFlag(
       'save',
       'S',
@@ -41,7 +43,9 @@ export function configureDefaultRegistry(registry: ConverterRegistry): Converter
       'no-audit',
       'audit',
       'no-description',
-      'description'
+      'description',
+      'force',
+      'f'
     );
 
   // === 1:1 PASSTHROUGH & ALIAS COMMANDS ===
@@ -63,6 +67,7 @@ export function configureDefaultRegistry(registry: ConverterRegistry): Converter
 
   registry
     .command(['ci', 'clean-install', 'ic', 'install-clean', 'isntall-clean'], 'ci')
+    .flag(['force', 'f'], () => '--force')
     .handle((cmd, _ctx, translate) => {
       const params = translate(cmd);
       return {
@@ -169,22 +174,37 @@ export function configureDefaultRegistry(registry: ConverterRegistry): Converter
   // === COMPLEX DOMAIN COMMANDS ===
   registry
     .command(['install', 'i', 'add', 'isntall', 'isntal', 'in', 'ins', 'inst', 'insta', 'instal', 'isnt', 'isnta'])
+    .flag(['force', 'f'], () => '--force')
     .handle(handleInstall);
 
   registry.command(['cache']).handle(handleCache);
-  registry.command(['init', 'create', 'innit']).handle(handleInit);
+  registry
+    .command(['init', 'create', 'innit'])
+    .flag(['force', 'f'], () => '--yes')
+    .handle(handleInit);
   registry.command(['patch', 'patch-commit']).handle(handlePatch);
   registry
     .command(['approve-scripts', 'deny-scripts', 'approve-builds', 'install-scripts'])
     .handle(handleApproveBuilds);
+  registry.command(['publish']).flag(['force', 'f'], () => '--force');
+  registry.command(['unpublish']).flag(['force', 'f'], () => '--force');
 
   // === NEW SPECS & EXTENDED NPM COMMANDS ===
   registry.command(['diff']).handle(handleDiff);
   registry.command(['exec', 'x']).handle(handleExec);
   registry.command(['explore']).handle(handleExplore);
-  registry.command(['install-ci-test', 'cit', 'clean-install-test', 'sit']).handle(handleInstallCiTest);
-  registry.command(['install-test', 'it']).handle(handleInstallTest);
-  registry.command(['version', 'verison']).handle(handleVersion);
+  registry
+    .command(['install-ci-test', 'cit', 'clean-install-test', 'sit'])
+    .flag(['force', 'f'], () => '--force')
+    .handle(handleInstallCiTest);
+  registry
+    .command(['install-test', 'it'])
+    .flag(['force', 'f'], () => '--force')
+    .handle(handleInstallTest);
+  registry
+    .command(['version', 'verison'])
+    .flag(['force', 'f'], () => '--no-git-checks')
+    .handle(handleVersion);
   registry.command(['query']).handle(handleQuery);
 
   // === EXPLICIT FAST-FAIL UNSUPPORTED COMMANDS ===
