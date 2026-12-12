@@ -1,4 +1,4 @@
-import type { Command } from '../core/command.js';
+import type { Command } from '@/core/command';
 
 export enum PackageManager {
   NPM = 'npm',
@@ -31,19 +31,34 @@ export interface PostAction {
   readonly description: string;
   run(ctx: ExecutionContext): Promise<void>;
 }
+export type ConversionType = 'pnpm' | 'custom' | 'noop';
+type BCResult<K extends ConversionType, T> = Record<
+  K,
+  Readonly<
+    {
+      type: K;
+    } & T
+  >
+>;
+export type ConversionResults = BCResult<
+  'pnpm',
+  {
+    command: Command;
+    postActions?: readonly PostAction[];
+  }
+> &
+  BCResult<
+    'custom',
+    {
+      description: string;
+      handler: (ctx: ExecutionContext) => Promise<number | void>;
+    }
+  > &
+  BCResult<
+    'noop',
+    {
+      exitCode?: number;
+    }
+  >;
 
-export type ConversionResult =
-  | {
-      readonly type: 'pnpm';
-      readonly command: Command;
-      readonly postActions?: readonly PostAction[];
-    }
-  | {
-      readonly type: 'custom';
-      readonly description: string;
-      readonly handler: (ctx: ExecutionContext) => Promise<number | void>;
-    }
-  | {
-      readonly type: 'noop';
-      readonly exitCode?: number;
-    };
+export type ConversionResult = ConversionResults[keyof ConversionResults];

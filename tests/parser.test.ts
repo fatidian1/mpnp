@@ -1,6 +1,5 @@
+import { PackageManager, ParamKind, parseArgs } from '@base';
 import { describe, it, expect } from 'vitest';
-import { parseArgs } from '../src/core/parser.js';
-import { PackageManager, ParamKind } from '../src/types/index.js';
 
 describe('parseArgs', () => {
   it('parses empty args', () => {

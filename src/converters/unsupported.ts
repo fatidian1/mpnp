@@ -1,5 +1,5 @@
-import type { Command } from '../core/command.js';
-import type { ConversionContext, ConversionResult, ExecutionContext } from '../types/index.js';
+import type { Command } from '@/core/command';
+import type { ConversionContext, ConversionResult, ExecutionContext } from '@/types';
 
 const UNSUPPORTED_REASONS: Record<string, string> = {
   trust:

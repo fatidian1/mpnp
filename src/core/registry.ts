@@ -1,11 +1,11 @@
-import { PackageManager } from '../types/index.js';
-import type { Command } from './command.js';
-import type { CommandParam } from './param.js';
-import type { CommandConverter } from './converter.js';
-import type { ConversionContext, ConversionResult } from '../types/index.js';
-import { TARGET_NPM, TARGET_PNPM } from '../config/versions.js';
-import { CommandBuilder, parseConvertedResult, type FlagConverterCallback } from './builder.js';
-import { configureDefaultRegistry } from './defaults.js';
+import { PackageManager } from '@/types';
+import type { Command } from './command';
+import type { CommandParam } from './param';
+import type { CommandConverter } from './converter';
+import type { ConversionContext, ConversionResult } from '@/types';
+import { TARGET_NPM, TARGET_PNPM } from '@/config/versions';
+import { CommandBuilder, parseConvertedResult, type FlagConverterCallback } from './builder';
+import { configureDefaultRegistry } from './defaults';
 
 export {
   CommandBuilder,
@@ -13,7 +13,7 @@ export {
   parseConvertedResult,
   type FlagConverterCallback,
   type CommandHandler,
-} from './builder.js';
+} from './builder';
 
 export class ConverterRegistry {
   private readonly commands = new Map<string, CommandBuilder>();

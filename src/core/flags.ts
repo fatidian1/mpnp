@@ -1,6 +1,6 @@
-import type { CommandParam } from './param.js';
-import type { Command } from './command.js';
-import { ConverterRegistry } from './registry.js';
+import type { CommandParam } from './param';
+import type { Command } from './command';
+import { ConverterRegistry } from './registry';
 
 let defaultRegistryInstance: ConverterRegistry | undefined;
 

@@ -1,5 +1,5 @@
 import { spawn } from 'node:child_process';
-import type { ConversionResult, ExecutionContext } from '../types/index.js';
+import type { ConversionResult, ExecutionContext } from '@/types';
 
 export interface ExecutorOptions {
   cwd?: string;

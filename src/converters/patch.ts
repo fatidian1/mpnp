@@ -1,7 +1,7 @@
-import { PackageManager } from '../types/index.js';
-import type { Command } from '../core/command.js';
-import type { CommandParam } from '../core/param.js';
-import type { ConversionContext, ConversionResult } from '../types/index.js';
+import { PackageManager } from '@/types';
+import type { Command } from '@/core/command';
+import type { CommandParam } from '@/core/param';
+import type { ConversionContext, ConversionResult } from '@/types';
 
 export function handlePatch(
   command: Command,

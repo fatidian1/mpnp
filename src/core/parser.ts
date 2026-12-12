@@ -1,6 +1,6 @@
-import { PackageManager } from '../types/index.js';
-import { CommandParam } from './param.js';
-import { Command } from './command.js';
+import { PackageManager } from '@/types';
+import { CommandParam } from './param';
+import { Command } from './command';
 
 const FLAGS_WITH_ARGUMENT = new Set([
   'workspace',

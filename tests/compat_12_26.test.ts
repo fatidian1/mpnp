@@ -1,7 +1,5 @@
+import { ConverterRegistry, executeResult, parseArgs } from '@base';
 import { describe, it, expect } from 'vitest';
-import { parseArgs } from '../src/core/parser.js';
-import { ConverterRegistry } from '../src/core/registry.js';
-import { executeResult } from '../src/core/executor.js';
 
 describe('pnpm 12.23–12.26 Compatibility', () => {
   const registry = ConverterRegistry.createDefault();

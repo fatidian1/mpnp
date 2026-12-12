@@ -1,6 +1,5 @@
+import { ConverterRegistry, parseArgs } from '@base';
 import { describe, it, expect } from 'vitest';
-import { parseArgs } from '../src/core/parser.js';
-import { ConverterRegistry } from '../src/core/registry.js';
 
 describe('InstallConverter', () => {
   const registry = ConverterRegistry.createDefault();

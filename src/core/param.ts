@@ -1,4 +1,4 @@
-import { ParamKind } from '../types/index.js';
+import { ParamKind } from '@/types';
 
 export interface CommandParamProps {
   kind: ParamKind;

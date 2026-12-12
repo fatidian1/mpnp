@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
-import type { Command } from '../core/command.js';
-import type { ConversionContext, ConversionResult, ExecutionContext } from '../types/index.js';
+import type { Command } from '@/core/command';
+import type { ConversionContext, ConversionResult, ExecutionContext } from '@/types';
 
 export function handleDiff(command: Command, _ctx: ConversionContext): ConversionResult {
   const gitArgs: string[] = ['diff'];

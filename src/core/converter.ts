@@ -1,5 +1,5 @@
-import type { Command } from './command.js';
-import type { ConversionContext, ConversionResult } from '../types/index.js';
+import type { Command } from './command';
+import type { ConversionContext, ConversionResult } from '@/types';
 
 export interface CommandConverter {
   readonly commandNames: readonly string[];

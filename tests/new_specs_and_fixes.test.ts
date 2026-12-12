@@ -1,7 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseArgs } from '../src/core/parser.js';
-import { ConverterRegistry } from '../src/core/registry.js';
-import { executeResult } from '../src/core/executor.js';
+import { ConverterRegistry, executeResult, parseArgs, type ConversionResults } from '@base';
 
 describe('New Specs and Fixes (Review & Compatibility)', () => {
   const registry = ConverterRegistry.createDefault();
@@ -42,21 +40,21 @@ describe('New Specs and Fixes (Review & Compatibility)', () => {
       const cmd = parseArgs(['diff']);
       const result = await registry.convert(cmd);
       expect(result.type).toBe('custom');
-      expect(result.description).toContain('git diff');
+      expect((result as ConversionResults['custom']).description).toContain('git diff');
     });
 
     it('translates npm diff flags like --diff-name-only to git diff --name-only', async () => {
       const cmd = parseArgs(['diff', '--diff-name-only']);
       const result = await registry.convert(cmd);
       expect(result.type).toBe('custom');
-      expect(result.description).toBe('git diff --name-only');
+      expect((result as ConversionResults['custom']).description).toBe('git diff --name-only');
     });
 
     it('forwards --diff value to git diff', async () => {
       const cmd = parseArgs(['diff', '--diff=HEAD~1']);
       const result = await registry.convert(cmd);
       expect(result.type).toBe('custom');
-      expect(result.description).toBe('git diff HEAD~1');
+      expect((result as ConversionResults['custom']).description).toBe('git diff HEAD~1');
     });
   });
 
@@ -99,7 +97,7 @@ describe('New Specs and Fixes (Review & Compatibility)', () => {
       const cmd = parseArgs(['explore', 'vitest']);
       const result = await registry.convert(cmd);
       expect(result.type).toBe('custom');
-      expect(result.description).toContain('Explore package vitest');
+      expect((result as ConversionResults['custom']).description).toContain('Explore package vitest');
     });
 
     it('fails when package name is omitted', async () => {
@@ -159,7 +157,9 @@ describe('New Specs and Fixes (Review & Compatibility)', () => {
       const cmd = parseArgs(['install-test', 'lodash', '-D']);
       const result = await registry.convert(cmd);
       expect(result.type).toBe('custom');
-      expect(result.description).toContain('Run pnpm add for packages followed by pnpm test');
+      expect((result as ConversionResults['custom']).description).toContain(
+        'Run pnpm add for packages followed by pnpm test'
+      );
     });
 
     it('translates alias it with packages to composite add + test', async () => {
@@ -172,7 +172,7 @@ describe('New Specs and Fixes (Review & Compatibility)', () => {
       const cmd = parseArgs(['install-ci-test']);
       const result = await registry.convert(cmd);
       expect(result.type).toBe('custom');
-      expect(result.description).toContain('Run pnpm ci followed by pnpm test');
+      expect((result as ConversionResults['custom']).description).toContain('Run pnpm ci followed by pnpm test');
 
       const citCmd = parseArgs(['cit']);
       const citRes = await registry.convert(citCmd);
@@ -185,7 +185,9 @@ describe('New Specs and Fixes (Review & Compatibility)', () => {
       const cmd = parseArgs(['version']);
       const result = await registry.convert(cmd);
       expect(result.type).toBe('custom');
-      expect(result.description).toContain('Display project and environment versions JSON');
+      expect((result as ConversionResults['custom']).description).toContain(
+        'Display project and environment versions JSON'
+      );
     });
 
     it('translates npm version patch to pnpm version patch with flag translation', async () => {
@@ -203,7 +205,7 @@ describe('New Specs and Fixes (Review & Compatibility)', () => {
       const cmd = parseArgs(['query', ':root']);
       const result = await registry.convert(cmd);
       expect(result.type).toBe('custom');
-      expect(result.description).toContain('Query dependency tree');
+      expect((result as ConversionResults['custom']).description).toContain('Query dependency tree');
     });
 
     it('executes npm query vitest successfully and parses json without errors', async () => {

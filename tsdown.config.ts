@@ -1,39 +1,28 @@
-import { defineConfig, type DepsConfig } from 'tsdown';
-const deps: DepsConfig = {
-  neverBundle: ['@pnpm/napi'],
+import { defineConfig, type UserConfig } from 'tsdown';
+const common: UserConfig = {
+  deps: {
+    neverBundle: ['@pnpm/napi'],
+  },
+  platform: 'node',
+  format: 'esm',
+  target: 'node22',
+  minify: true,
 };
 export default defineConfig([
   {
-    deps,
+    ...common,
     entry: {
       index: 'src/index.ts',
     },
-    format: 'esm',
-    target: 'node20',
     dts: true,
-    clean: true,
     sourcemap: true,
   },
   {
-    deps,
+    ...common,
     entry: {
-      npm: 'src/cli/npm.ts',
+      'bin/*': 'src/cli/*.ts',
     },
-    format: 'esm',
-    target: 'node20',
     dts: false,
-    clean: false,
-    banner: '#!/usr/bin/env node\n',
-  },
-  {
-    deps,
-    entry: {
-      npx: 'src/cli/npx.ts',
-    },
-    format: 'esm',
-    target: 'node20',
-    dts: false,
-    clean: false,
     banner: '#!/usr/bin/env node\n',
   },
 ]);

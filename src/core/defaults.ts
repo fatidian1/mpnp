@@ -1,18 +1,18 @@
-import { PackageManager } from '../types/index.js';
-import { CommandParam } from './param.js';
-import type { ConverterRegistry } from './registry.js';
-import { handleInstall } from '../converters/install.js';
-import { handleCache } from '../converters/cache.js';
-import { handleInit } from '../converters/init.js';
-import { handlePatch } from '../converters/patch.js';
-import { handleApproveBuilds } from '../converters/approve-builds.js';
-import { handleDiff } from '../converters/diff.js';
-import { handleExec } from '../converters/exec.js';
-import { handleExplore } from '../converters/explore.js';
-import { handleInstallCiTest, handleInstallTest } from '../converters/composite.js';
-import { handleUnsupported } from '../converters/unsupported.js';
-import { handleVersion } from '../converters/version.js';
-import { handleQuery } from '../converters/query.js';
+import { PackageManager } from '@/types';
+import { CommandParam } from './param';
+import type { ConverterRegistry } from './registry';
+import { handleInstall } from '@/converters/install';
+import { handleCache } from '@/converters/cache';
+import { handleInit } from '@/converters/init';
+import { handlePatch } from '@/converters/patch';
+import { handleApproveBuilds } from '@/converters/approve-builds';
+import { handleDiff } from '@/converters/diff';
+import { handleExec } from '@/converters/exec';
+import { handleExplore } from '@/converters/explore';
+import { handleInstallCiTest, handleInstallTest } from '@/converters/composite';
+import { handleUnsupported } from '@/converters/unsupported';
+import { handleVersion } from '@/converters/version';
+import { handleQuery } from '@/converters/query';
 
 export function configureDefaultRegistry(registry: ConverterRegistry): ConverterRegistry {
   // === GLOBAL FLAGS ===

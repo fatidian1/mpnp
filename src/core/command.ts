@@ -1,5 +1,5 @@
-import { PackageManager } from '../types/index.js';
-import { CommandParam } from './param.js';
+import { PackageManager } from '@/types';
+import { CommandParam } from './param';
 
 export interface CommandProps {
   pm: PackageManager;

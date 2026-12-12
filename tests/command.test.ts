@@ -1,7 +1,5 @@
+import { Command, CommandParam, PackageManager } from '@base';
 import { describe, it, expect } from 'vitest';
-import { Command } from '../src/core/command.js';
-import { CommandParam } from '../src/core/param.js';
-import { PackageManager } from '../src/types/index.js';
 
 describe('Command', () => {
   it('supports query and transformation methods', () => {

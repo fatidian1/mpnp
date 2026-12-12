@@ -1,6 +1,5 @@
+import { ConverterRegistry, parseArgs } from '@base';
 import { describe, it, expect } from 'vitest';
-import { parseArgs } from '../src/core/parser.js';
-import { ConverterRegistry } from '../src/core/registry.js';
 
 describe('Patch and ApproveBuilds Converters (npm 12+)', () => {
   const registry = ConverterRegistry.createDefault();
