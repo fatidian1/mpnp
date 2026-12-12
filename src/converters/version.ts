@@ -1,9 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+
 import { TARGET_PNPM } from '@/config/versions';
-import { PackageManager } from '@/types';
 import type { Command } from '@/core/command';
 import type { CommandParam } from '@/core/param';
+import { PackageManager } from '@/types';
 import type { ConversionContext, ConversionResult, ExecutionContext } from '@/types';
 
 export function handleVersion(

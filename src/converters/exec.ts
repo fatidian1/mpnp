@@ -1,6 +1,7 @@
+import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { spawn } from 'node:child_process';
+
 import type { Command } from '@/core/command';
 import type { CommandParam } from '@/core/param';
 import type { ConversionContext, ConversionResult, ExecutionContext } from '@/types';

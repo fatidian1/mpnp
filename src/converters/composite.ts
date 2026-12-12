@@ -1,7 +1,8 @@
 import { spawn } from 'node:child_process';
-import { PackageManager } from '@/types';
+
 import type { Command } from '@/core/command';
 import type { CommandParam } from '@/core/param';
+import { PackageManager } from '@/types';
 import type { ConversionContext, ConversionResult, ExecutionContext } from '@/types';
 
 function runChild(commandName: string, args: string[], execCtx: ExecutionContext): Promise<number> {

@@ -1,18 +1,19 @@
-import { PackageManager } from '@/types';
-import { CommandParam } from './param';
-import type { ConverterRegistry } from './registry';
-import { handleInstall } from '@/converters/install';
-import { handleCache } from '@/converters/cache';
-import { handleInit } from '@/converters/init';
-import { handlePatch } from '@/converters/patch';
 import { handleApproveBuilds } from '@/converters/approve-builds';
+import { handleCache } from '@/converters/cache';
+import { handleInstallCiTest, handleInstallTest } from '@/converters/composite';
 import { handleDiff } from '@/converters/diff';
 import { handleExec } from '@/converters/exec';
 import { handleExplore } from '@/converters/explore';
-import { handleInstallCiTest, handleInstallTest } from '@/converters/composite';
+import { handleInit } from '@/converters/init';
+import { handleInstall } from '@/converters/install';
+import { handlePatch } from '@/converters/patch';
+import { handleQuery } from '@/converters/query';
 import { handleUnsupported } from '@/converters/unsupported';
 import { handleVersion } from '@/converters/version';
-import { handleQuery } from '@/converters/query';
+import { PackageManager } from '@/types';
+
+import { CommandParam } from './param';
+import type { ConverterRegistry } from './registry';
 
 export function configureDefaultRegistry(registry: ConverterRegistry): ConverterRegistry {
   // === GLOBAL FLAGS ===

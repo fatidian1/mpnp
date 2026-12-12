@@ -19,23 +19,14 @@
   },
   "license": "MIT",
   "author": "fatidian1",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/fatidian1/mpnp.git"
-  },
+  "repository": "github:fatidian1/mpnp",
   "funding": [
-    {
-      "type": "github",
-      "url": "https://github.com/sponsors/fatidian1"
-    },
-    {
-      "type": "buy_me_a_coffee",
-      "url": "https://buymeacoffee.com/fatidian1"
-    }
+    "https://github.com/sponsors/fatidian1",
+    "https://buymeacoffee.com/fatidian1"
   ],
   "bin": {
-    "npm": "./dist/bin/npm.mjs",
-    "npx": "./dist/bin/npx.mjs"
+    "npm": "./dist/cli/npm.mjs",
+    "npx": "./dist/cli/npx.mjs"
   },
   "files": [
     "dist",
@@ -44,14 +35,9 @@
   ],
   "type": "module",
   "main": "./dist/index.mjs",
-  "module": "./dist/index.mjs",
   "types": "./dist/index.d.mts",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.mts",
-      "import": "./dist/index.mjs"
-    },
-    "./package.json": "./package.json"
+  "imports": {
+    "#pkg": "./package.json"
   },
   "publishConfig": {
     "access": "public"
@@ -78,7 +64,7 @@
     "oxlint-config-universe": "^0.2.0",
     "tsdown": "^0.23.10",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2",
+    "typescript": "7.1.0-beta",
     "vitest": "^5.1.2"
   },
   "engines": {

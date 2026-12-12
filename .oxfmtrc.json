@@ -15,5 +15,7 @@
   "htmlWhitespaceSensitivity": "css",
   "endOfLine": "lf",
   "singleAttributePerLine": false,
+  "sortImports": true,
+  "sortPackageJson": true,
   "ignorePatterns": []
 }

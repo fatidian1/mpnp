@@ -1,11 +1,12 @@
-import { PackageManager } from '@/types';
-import type { Command } from './command';
-import type { CommandParam } from './param';
-import type { CommandConverter } from './converter';
-import type { ConversionContext, ConversionResult } from '@/types';
 import { TARGET_NPM, TARGET_PNPM } from '@/config/versions';
+import { PackageManager } from '@/types';
+import type { ConversionContext, ConversionResult } from '@/types';
+
 import { CommandBuilder, parseConvertedResult, type FlagConverterCallback } from './builder';
+import type { Command } from './command';
+import type { CommandConverter } from './converter';
 import { configureDefaultRegistry } from './defaults';
+import type { CommandParam } from './param';
 
 export {
   CommandBuilder,

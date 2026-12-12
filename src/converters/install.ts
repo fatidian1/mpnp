@@ -1,6 +1,6 @@
-import { PackageManager } from '@/types';
 import type { Command } from '@/core/command';
 import { CommandParam } from '@/core/param';
+import { PackageManager } from '@/types';
 import type { ConversionContext, ConversionResult } from '@/types';
 
 export function handleInstall(

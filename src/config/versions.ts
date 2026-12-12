@@ -1,4 +1,4 @@
-import packageJson from '@pkg' with { type: 'json' };
+import packageJson from '#pkg' with { type: 'json' };
 export interface CompatibilityTarget {
   readonly name: string;
   readonly targetVersion: string;

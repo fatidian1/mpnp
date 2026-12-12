@@ -1,6 +1,7 @@
 import { PackageManager } from '@/types';
-import { CommandParam } from './param';
+
 import { Command } from './command';
+import { CommandParam } from './param';
 
 const FLAGS_WITH_ARGUMENT = new Set([
   'workspace',

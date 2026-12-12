@@ -1,28 +1,18 @@
-import { defineConfig, type UserConfig } from 'tsdown';
-const common: UserConfig = {
+import { defineConfig } from 'tsdown';
+
+export default defineConfig({
   deps: {
-    neverBundle: ['@pnpm/napi'],
+    neverBundle: ['#pkg'],
   },
-  platform: 'node',
-  format: 'esm',
-  target: 'node22',
   minify: true,
-};
-export default defineConfig([
-  {
-    ...common,
-    entry: {
-      index: 'src/index.ts',
+  entry: ['src/index.ts', 'src/cli/*.ts'],
+  inputOptions: {
+    experimental: {
+      importAttributes: true,
     },
-    dts: true,
-    sourcemap: true,
+    preserveEntrySignatures: 'allow-extension',
   },
-  {
-    ...common,
-    entry: {
-      'bin/*': 'src/cli/*.ts',
-    },
-    dts: false,
-    banner: '#!/usr/bin/env node\n',
+  dts: {
+    entry: 'src/index.ts',
   },
-]);
+});

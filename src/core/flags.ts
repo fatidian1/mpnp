@@ -1,5 +1,5 @@
-import type { CommandParam } from './param';
 import type { Command } from './command';
+import type { CommandParam } from './param';
 import { ConverterRegistry } from './registry';
 
 let defaultRegistryInstance: ConverterRegistry | undefined;

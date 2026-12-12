@@ -1,7 +1,4 @@
-import { parseArgs } from '@/core/parser';
-import { ConverterRegistry } from '@/core/registry';
-import { executeResult } from '@/core/executor';
-import { PackageManager } from '@/types';
+import { ConverterRegistry, executeResult, PackageManager, parseArgs } from '@base';
 
 async function run(): Promise<void> {
   const rawArgs = process.argv.slice(2);

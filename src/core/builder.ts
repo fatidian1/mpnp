@@ -1,8 +1,9 @@
 import { PackageManager } from '@/types';
-import type { Command } from './command';
-import { CommandParam } from './param';
-import type { CommandConverter } from './converter';
 import type { ConversionContext, ConversionResult } from '@/types';
+
+import type { Command } from './command';
+import type { CommandConverter } from './converter';
+import { CommandParam } from './param';
 
 export type FlagConverterCallback = (
   value: string | undefined,

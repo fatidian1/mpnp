@@ -1,8 +1,9 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { PackageManager } from '@/types';
+
 import type { Command } from '@/core/command';
 import type { CommandParam } from '@/core/param';
+import { PackageManager } from '@/types';
 import type { ConversionContext, ConversionResult, PostAction, ExecutionContext } from '@/types';
 
 export function handleInit(

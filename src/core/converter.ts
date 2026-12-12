@@ -1,5 +1,6 @@
-import type { Command } from './command';
 import type { ConversionContext, ConversionResult } from '@/types';
+
+import type { Command } from './command';
 
 export interface CommandConverter {
   readonly commandNames: readonly string[];
