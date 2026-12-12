@@ -41,7 +41,7 @@ describe('parseArgs', () => {
     expect(cmd.params.some((p) => p.kind === ParamKind.EndOfFlags)).toBe(true);
   });
 
-  it('parses flags with argument values like package, sbom-type, diff-unified', () => {
+  it('derives value-taking flags from @npmcli/config and pnpm extensions', () => {
     const cmdExec = parseArgs(['exec', '--package', 'cowsay', 'cowsay', 'hello']);
     expect(cmdExec.getFlagValue('package')).toBe('cowsay');
     expect(cmdExec.getPositionals()).toEqual(['cowsay', 'hello']);
@@ -50,11 +50,8 @@ describe('parseArgs', () => {
     expect(cmdShort.getFlagValue('p')).toBe('cowsay');
     expect(cmdShort.getPositionals()).toEqual(['cowsay']);
 
-    const cmdSbom = parseArgs(['sbom', '--sbom-type', 'cyclonedx']);
-    expect(cmdSbom.getFlagValue('sbom-type')).toBe('cyclonedx');
-
-    const cmdDiff = parseArgs(['diff', '--diff-unified', '5']);
-    expect(cmdDiff.getFlagValue('diff-unified')).toBe('5');
+    expect(parseArgs(['sbom', '--sbom-type', 'cyclonedx']).getFlagValue('sbom-type')).toBe('cyclonedx');
+    expect(parseArgs(['diff', '--diff-unified', '5']).getFlagValue('diff-unified')).toBe('5');
 
     const cmdEdit = parseArgs(['edit', 'lodash', '--editor', 'nvim']);
     expect(cmdEdit.getFlagValue('editor')).toBe('nvim');
@@ -100,5 +97,10 @@ describe('parseArgs', () => {
     expect(cmdPlatform.getFlagValue('os')).toBe('linux');
     expect(cmdPlatform.getFlagValue('libc')).toBe('glibc');
     expect(cmdPlatform.getPositionals()).toEqual([]);
+
+    // Boolean-capable flags (e.g. --color) must not swallow positional arguments
+    const cmdColor = parseArgs(['install', '--color', 'lodash']);
+    expect(cmdColor.hasFlag('color')).toBe(true);
+    expect(cmdColor.getPositionals()).toEqual(['lodash']);
   });
 });

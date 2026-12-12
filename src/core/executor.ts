@@ -2,21 +2,19 @@ import { spawn } from 'node:child_process';
 
 import type { ConversionResult, ExecutionContext } from '@/types';
 
-export interface ExecutorOptions {
-  cwd?: string;
-  env?: NodeJS.ProcessEnv;
-  stdout?: NodeJS.WriteStream;
-  stderr?: NodeJS.WriteStream;
-  dryRun?: boolean;
-}
-
-export async function executeResult(result: ConversionResult, options?: ExecutorOptions): Promise<number> {
-  const cwd = options?.cwd ?? process.cwd();
-  const env = options?.env ?? process.env;
-  const stdout = options?.stdout ?? process.stdout;
-  const stderr = options?.stderr ?? process.stderr;
-  const dryRun = options?.dryRun ?? false;
-
+export async function executeResult(
+  result: ConversionResult,
+  {
+    cwd = process.cwd(),
+    env = process.env,
+    stdout = process.stdout,
+    stderr = process.stderr,
+    dryRun,
+  }: Partial<ExecutionContext> = {}
+): Promise<number> {
+  if (result.type === 'noop') {
+    return result.exitCode ?? 0;
+  }
   const ctx: ExecutionContext = {
     cwd,
     env,
@@ -24,10 +22,6 @@ export async function executeResult(result: ConversionResult, options?: Executor
     stderr,
     dryRun,
   };
-
-  if (result.type === 'noop') {
-    return result.exitCode ?? 0;
-  }
 
   if (result.type === 'custom') {
     const code = await result.handler(ctx);

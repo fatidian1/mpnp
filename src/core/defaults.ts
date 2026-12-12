@@ -1,15 +1,18 @@
-import { handleApproveBuilds } from '@/converters/approve-builds';
-import { handleCache } from '@/converters/cache';
-import { handleInstallCiTest, handleInstallTest } from '@/converters/composite';
-import { handleDiff } from '@/converters/diff';
-import { handleExec } from '@/converters/exec';
-import { handleExplore } from '@/converters/explore';
-import { handleInit } from '@/converters/init';
-import { handleInstall } from '@/converters/install';
-import { handlePatch } from '@/converters/patch';
-import { handleQuery } from '@/converters/query';
-import { handleUnsupported } from '@/converters/unsupported';
-import { handleVersion } from '@/converters/version';
+import {
+  handleApproveBuilds,
+  handleInstall,
+  handleCache,
+  handleDiff,
+  handleExec,
+  handleExplore,
+  handleInit,
+  handleInstallCiTest,
+  handleInstallTest,
+  handlePatch,
+  handleQuery,
+  handleUnsupported,
+  handleVersion,
+} from '@/converters';
 import { PackageManager } from '@/types';
 
 import { CommandParam } from './param';

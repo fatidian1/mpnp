@@ -37,6 +37,7 @@
   "main": "./dist/index.mjs",
   "types": "./dist/index.d.mts",
   "imports": {
+    "#flags": "./flags.config.ts",
     "#pkg": "./package.json"
   },
   "publishConfig": {
@@ -44,7 +45,6 @@
   },
   "scripts": {
     "test": "vitest run",
-    "build": "tsdown",
     "prepack": "tsdown",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
@@ -56,6 +56,7 @@
     "@pnpm/napi": "^12.29.0"
   },
   "devDependencies": {
+    "@npmcli/config": "^11.2.1",
     "@types/node": "^22",
     "knip": "^6.55.0",
     "npm": "12.2.3",
@@ -63,7 +64,6 @@
     "oxlint": "^1.97.0",
     "oxlint-config-universe": "^0.2.0",
     "tsdown": "^0.23.10",
-    "tsx": "^4.23.15",
     "typescript": "7.1.0-beta",
     "vitest": "^5.1.2"
   },

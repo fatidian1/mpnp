@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
-import { TARGET_PNPM } from '@/config/versions';
+import pnpmNapi from '@pnpm/napi';
+
 import type { Command } from '@/core/command';
 import type { CommandParam } from '@/core/param';
 import { PackageManager } from '@/types';
@@ -13,36 +14,28 @@ export function handleVersion(
   translate: (cmd: Command) => CommandParam[]
 ): ConversionResult {
   const positionals = command.getPositionals();
+  const isRecursive = command.hasFlag('recursive', 'r', 'workspaces', 'ws');
 
-  // Case 1: npm version without arguments -> print version JSON (like npm)
-  if (positionals.length === 0) {
+  if (positionals.length === 0 && !isRecursive) {
     return {
       type: 'custom',
       description: 'Display project and environment versions JSON',
       handler: async (execCtx: ExecutionContext) => {
-        let pkgName = 'unnamed';
-        let pkgVersion = '0.0.0';
-
+        const pkgEntry: Record<string, string> = {};
         try {
-          const pkgRaw = await readFile(resolve(execCtx.cwd, 'package.json'), 'utf8');
-          const parsed = JSON.parse(pkgRaw);
-          pkgName = parsed.name || pkgName;
-          pkgVersion = parsed.version || pkgVersion;
+          const raw = await readFile(resolve(execCtx.cwd, 'package.json'), 'utf8');
+          const parsed = JSON.parse(raw) as { name?: string; version?: string };
+          if (parsed.name && parsed.version) {
+            pkgEntry[parsed.name] = parsed.version;
+          }
         } catch {
-          // If no package.json in cwd, continue with versions
+          // No package.json in cwd; omit project entry just like npm
         }
 
-        const versionsObj: Record<string, string> = {
-          [pkgName]: pkgVersion,
-          pnpm: TARGET_PNPM.targetVersion,
-          node: process.versions.node,
-          v8: process.versions.v8,
-          uv: process.versions.uv,
-          zlib: process.versions.zlib,
-          brotli: process.versions.brotli ?? '',
-          ares: process.versions.ares,
-          modules: process.versions.modules,
-          openssl: process.versions.openssl,
+        const versionsObj: Record<string, string | undefined> = {
+          ...pkgEntry,
+          pnpm: pnpmNapi.engineVersion(),
+          ...process.versions,
         };
 
         if (execCtx.dryRun) {
@@ -56,12 +49,8 @@ export function handleVersion(
     };
   }
 
-  // Case 2: Version bump arguments (patch, minor, major, 1.2.3, etc.)
-  const translatedParams = translate(command);
-  const pnpmCommand = command.withPM(PackageManager.PNPM).withName('version').withParams(translatedParams);
-
   return {
     type: 'pnpm',
-    command: pnpmCommand,
+    command: command.withPM(PackageManager.PNPM).withName('version').withParams(translate(command)),
   };
 }

@@ -1,4 +1,4 @@
-import { TARGET_NPM, TARGET_PNPM } from '@/config/versions';
+import { TARGET_NPM, TARGET_PNPM } from '@/config';
 import { PackageManager } from '@/types';
 import type { ConversionContext, ConversionResult } from '@/types';
 
@@ -7,14 +7,6 @@ import type { Command } from './command';
 import type { CommandConverter } from './converter';
 import { configureDefaultRegistry } from './defaults';
 import type { CommandParam } from './param';
-
-export {
-  CommandBuilder,
-  parseParamString,
-  parseConvertedResult,
-  type FlagConverterCallback,
-  type CommandHandler,
-} from './builder';
 
 export class ConverterRegistry {
   private readonly commands = new Map<string, CommandBuilder>();

@@ -1,192 +1,102 @@
-# mpnp (NPM to PNPM CLI Bridge)
+# mpnp
 
-`mpnp` is a high-performance CLI bridge that translates `npm` commands and flags into their exact `pnpm` equivalents. It lets developers and automated scripts keep using familiar `npm` commands (per the official npm documentation) while leveraging the underlying speed, hard-linked store, and workspace engine of `pnpm`.
+CLI bridge and TypeScript library translating `npm` and `npx` invocations into `pnpm` equivalents (`npm` `12.2.3` -> `pnpm` `^12.29.0`, Node `>=22`).
 
-The project is built entirely in TypeScript (Node.js ESM) with strict typing, modular command converters, minimal runtime footprint (`@pnpm/napi` for native lockfile queries), and instant builds powered by [`tsdown`](https://github.com/rolldown/tsdown) (Rolldown in Rust).
+Targets are sourced from [package.json](package.json) and exposed via [src/config/index.ts](src/config/index.ts).
 
----
+## Installation & Usage
 
-## 🎯 Target Compatibility Versions
-
-Converters and CLI behaviors are tailored to the latest releases of `npm` and `pnpm`:
-
-| Tool     | Target Version | Supported Range | Architectural Notes                                                                                                                                                              |
-| :------- | :------------- | :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **npm**  | `12.2.3`       | `12.2.3`        | Standard npm CLI specification (workspaces, remote tarball packaging, native patch, approve-scripts, `pkg` commands).                                                            |
-| **pnpm** | `12.26.0`      | `^12.26.0`      | High-performance Rust-powered pnpm 12 engine with recursive workspace filters (`--filter`, `-r`), frozen lockfile, native `pack <spec>`, `edit`, `audit deprecations`/`engines`. |
-
-Compatibility targets are defined in [src/config/versions.ts](src/config/versions.ts).
-
----
-
-## 📊 Command Coverage Matrix
-
-The primary focus of this tool is dependency management, scripts execution, and project lifecycle commands.
-
-| npm Command                       | npm Aliases                                                                                                                                          | pnpm Target                                    |         Coverage         | Key Differences & mpnp Handling                                                                                                                                                                               |
-| :-------------------------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------- | :----------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `npm install`                     | `i`, `add`, `isntall`, `isntal`, `in`, `ins`, `inst`, `insta`, `instal`, `isnt`, `isnta`                                                             | `pnpm install` / `pnpm add`                    |     **Full (100%)**      | When packages are passed (`npm i lodash`), translates to `pnpm add lodash`. Without packages (`npm i`), executes `pnpm install`. Translates flags: `-D`, `-O`, `-P`, `-E`, `-w`, `-ws`, `--legacy-peer-deps`. |
-| `npm ci`                          | `clean-install`, `ic`, `install-clean`, `isntall-clean`                                                                                              | `pnpm ci`                                      |     **Full (100%)**      | Executes clean installation strictly adhering to lockfile (pnpm clean + install --frozen-lockfile).                                                                                                           |
-| `npm uninstall`                   | `unlink`, `rm`, `r`, `remove`, `un`                                                                                                                  | `pnpm remove` / `pnpm unlink`                  |     **Full (100%)**      | `npm rm <pkg>` -> `pnpm remove <pkg>`. Standalone `npm unlink` (without arguments) unlinks the current project (`pnpm unlink`).                                                                               |
-| `npm update`                      | `up`, `upgrade`, `u`, `udpate`                                                                                                                       | `pnpm update`                                  |     **Full (100%)**      | Translates flags `-g`, `-D`, `-w` -> `--filter`, `-ws` -> `-r`.                                                                                                                                               |
-| `npm outdated`                    | _(none)_                                                                                                                                             | `pnpm outdated`                                |     **Full (100%)**      | Forwards inspection parameters (`--long`, `-g`, `--json`).                                                                                                                                                    |
-| `npm audit`                       | _(none)_                                                                                                                                             | `pnpm audit` / `pnpm audit --fix`              |     **Full (100%)**      | Automatically maps `npm audit fix` to `pnpm audit --fix` and forwards subcommands (`signatures`, `deprecations`, `engines`).                                                                                  |
-| `npm prune`                       | _(none)_                                                                                                                                             | `pnpm prune`                                   |     **Full (100%)**      | Supports `--production` / `--omit=dev` -> `--prod`.                                                                                                                                                           |
-| `npm dedupe`                      | `find-dupes`, `ddp`                                                                                                                                  | `pnpm dedupe`                                  |     **Full (100%)**      | Optimizes dependency graph and deduplicates packages in lockfile (`--dry-run` -> `--check`).                                                                                                                  |
-| `npm list`                        | `ls`, `ll`, `la`                                                                                                                                     | `pnpm list` / `pnpm list --long`               |     **Full (100%)**      | `npm ls --all` -> `pnpm list --depth Infinity`. `ll`/`la` enable `--long` format.                                                                                                                             |
-| `npm explain`                     | `why`                                                                                                                                                | `pnpm why`                                     |     **Full (100%)**      | Inspects why a specific package exists in the dependency tree.                                                                                                                                                |
-| `npm pack`                        | _(none)_                                                                                                                                             | `pnpm pack`                                    |     **Full (100%)**      | Forwards directly to native `pnpm pack` (pnpm 12.25.0+ natively supports registry specs, git repos, tarball URLs, local dirs/tarballs, `--pack-destination`, `--dry-run`, `--json`, and integrity checks).    |
-| `npm init`                        | `create`, `innit`                                                                                                                                    | `pnpm init` / `pnpm create`                    |     **Full (100%)**      | `npm init <starter>` -> `pnpm create <starter>`. Also handles `npm init --scope=<org>` (runs `pnpm init` and executes a `PostAction` setting `"name": "@<org>/<clean-name>"` in `package.json`).              |
-| `npm pkg`                         | _(none)_                                                                                                                                             | `pnpm pkg`                                     |     **Full (100%)**      | Full support for subcommands: `get`, `set`, `delete`.                                                                                                                                                         |
-| `npm link`                        | `ln`                                                                                                                                                 | `pnpm link` / `pnpm link --global`             |     **Full (100%)**      | `npm link` (without arguments) -> `pnpm link --global`. `npm link <pkg>` -> `pnpm link <pkg>`.                                                                                                                |
-| `npm root`                        | `bin`                                                                                                                                                | `pnpm root` / `pnpm bin`                       |     **Full (100%)**      | Resolves `node_modules` path and binary directories (locally and with `-g`).                                                                                                                                  |
-| `npm prefix`                      | _(none)_                                                                                                                                             | `pnpm prefix`                                  |     **Full (100%)**      | Resolves current project root directory.                                                                                                                                                                      |
-| `npm run`                         | `run-script`, `rum`, `urn`, `test`, `t`, `tst`, `start`, `stop`, `restart`                                                                           | `pnpm run` / `pnpm test` / etc.                |     **Full (100%)**      | Forwards script arguments after `--`, maps shortcuts (`t`, `start`, `stop`, `restart`).                                                                                                                       |
-| `npm exec` / `npx`                | `x`                                                                                                                                                  | `pnpm exec` (local) / `pnpm dlx` (remote)      |     **Full (100%)**      | Automatically detects whether the executable is installed in `node_modules/.bin`; delegates to `pnpm exec` if local or falls back to `pnpm dlx` to run one-off remote packages.                               |
-| `npm diff`                        | _(none)_                                                                                                                                             | `git diff`                                     |     **Full (100%)**      | Routes to `git diff` with unified options (`-U`, `-w`, `--stat`, `--name-only`), preventing collision with system `/usr/bin/diff`.                                                                            |
-| `npm edit`                        | _(none)_                                                                                                                                             | `pnpm edit`                                    |     **Full (100%)**      | Forwards directly to native `pnpm edit` (pnpm 12.23.0+), detaching store hardlinks, opening `$EDITOR` / `--editor`, and rebuilding the package.                                                               |
-| `npm explore`                     | _(none)_                                                                                                                                             | Subshell / Command in `node_modules/<pkg>`     |     **Full (100%)**      | Resolves installed package path and executes specified command inside it or spawns interactive subshell.                                                                                                      |
-| `npm install-test`                | `it`                                                                                                                                                 | `pnpm add` + `pnpm test` / `pnpm install-test` |     **Full (100%)**      | If packages are specified, adds them and immediately executes `pnpm test`. Without packages, delegates directly to `pnpm install-test`.                                                                       |
-| `npm install-ci-test`             | `cit`, `clean-install-test`, `sit`                                                                                                                   | `pnpm ci` && `pnpm test`                       |     **Full (100%)**      | Performs clean lockfile install followed by project test suite.                                                                                                                                               |
-| `npm query`                       | _(none)_                                                                                                                                             | `@pnpm/napi` Lockfile Query                    |     **Full (100%)**      | Queries dependency tree (`:root`, `.dev`, `.prod`, package names) using native `@pnpm/napi.readLockfile` and outputs standard JSON.                                                                           |
-| `npm patch`                       | `patch-commit`                                                                                                                                       | `pnpm patch` / `pnpm patch-commit`             |     **Full (100%)**      | Native patching workflow: `npm patch <pkg>` / `npm patch add <pkg>` -> `pnpm patch <pkg>`, `npm patch commit <dir>` / `npm patch-commit <dir>` -> `pnpm patch-commit <dir>`.                                  |
-| `npm approve-scripts`             | `deny-scripts`, `approve-builds`, `install-scripts`                                                                                                  | `pnpm approve-builds`                          |     **Full (100%)**      | Script permission management: `approve-scripts` / `install-scripts approve` -> `pnpm approve-builds`, `deny-scripts` / `install-scripts deny <pkg>` -> `pnpm approve-builds !<pkg>`.                          |
-| `npm cache`                       | _(none)_                                                                                                                                             | `pnpm store`                                   |     **Full (100%)**      | `npm cache clean` -> `pnpm store prune`, `npm cache add` -> `pnpm store add` (pnpm 12.21.0+ URL tarball & Git integrity offline prep), `npm cache ls` -> `pnpm store status`.                                 |
-| `npm view`                        | `info`, `show`, `v`                                                                                                                                  | `pnpm view`                                    |     **Full (100%)**      | Forwards package and field selectors (`version`, `versions`, etc.), supports `--json`, silently strips npm-specific flags (`--no-update-notifier`).                                                           |
-| `npm search`                      | `s`, `se`, `find`                                                                                                                                    | `pnpm search`                                  |     **Full (100%)**      | Full registry search with `--json`, translates `--searchlimit` to `--search-limit`, strips `--no-description`.                                                                                                |
-| `npm version`                     | `verison`                                                                                                                                            | Versions JSON / `pnpm version`                 |     **Full (100%)**      | Standalone `npm version` prints JSON versions of project and engines; with bump arguments (`patch`, `minor`, `major`), forwards to `pnpm version` with workspace filter translations.                         |
-| `npm sbom`                        | _(none)_                                                                                                                                             | `pnpm sbom --sbom-format=spdx`                 |     **Full (100%)**      | Translates `--sbom-type` to `--sbom-format` and automatically supplies default `--sbom-format=spdx` required by pnpm.                                                                                         |
-| _Registry / Auth_                 | `login`, `logout`, `whoami`, `ping`, `publish`, `unpublish`, `deprecate`, `undeprecate`, `dist-tag`, `token`, `team`, `access`, `profile`, `rebuild` | `pnpm <command>`                               |     **Full (100%)**      | Forwarded directly to pnpm with flag translations.                                                                                                                                                            |
-| `npm trust`, `org`, `help-search` | `ogr`                                                                                                                                                | _(blocked fast-fail)_                          | **Explicit Unsupported** | Prevent accidental execution of host binaries (e.g. `/usr/bin/trust`) and print clear explanation on `stderr`.                                                                                                |
-
----
-
-## 🔀 Flag Translation Matrix
-
-| npm Flag                          | pnpm Flag                       | Description & Behavior                                               |
-| :-------------------------------- | :------------------------------ | :------------------------------------------------------------------- |
-| `-D`, `--save-dev`                | `-D`, `--save-dev`              | Save package to `devDependencies`                                    |
-| `-P`, `--save-prod`               | `--save-prod`                   | Save package to `dependencies`                                       |
-| `-O`, `--save-optional`           | `-O`, `--save-optional`         | Save package to `optionalDependencies`                               |
-| `--save-peer`                     | `--save-peer`                   | Save package to `peerDependencies`                                   |
-| `-E`, `--save-exact`              | `-E`                            | Save exact version without `^` or `~` prefixes                       |
-| `-S`, `--save`                    | _(dropped)_                     | Dropped on package additions (pnpm adds to dependencies by default)  |
-| `-w <name>`, `--workspace=<name>` | `--filter <name>`               | Select specific workspace package in monorepo                        |
-| `-ws`, `--workspaces`             | `-r`, `--recursive`             | Execute command recursively across all workspace packages            |
-| `--package-lock-only`             | `--lockfile-only`               | Updates only lockfile without downloading packages to `node_modules` |
-| `--legacy-peer-deps`              | `--no-strict-peer-dependencies` | Disables strict peer dependency resolution                           |
-| `--production`, `--omit=dev`      | `--prod`                        | Exclude development dependencies                                     |
-| `--omit=optional`                 | `--no-optional`                 | Exclude optional dependencies                                        |
-| `--prefix <dir>`                  | `-C <dir>`                      | Set execution working directory                                      |
-| `--cache <dir>`                   | `--cache-dir <dir>`             | Set package cache directory (supported in pnpm 12.16.1+)             |
-| `--searchlimit <n>`               | `--search-limit <n>`            | Maximum number of packages to return in `npm search`                 |
-| `--no-update-notifier`            | _(dropped)_                     | Stripped to avoid unexpected argument errors in pnpm clap parser     |
-| `--no-fund`, `--fund`             | _(dropped)_                     | Stripped (npm funding notices are ignored by pnpm)                   |
-| `--no-audit`, `--audit`           | _(dropped)_                     | Stripped on install/update (pnpm audit is a standalone command)      |
-| `--all`, `-a` (in `ls`)           | `--depth=Infinity`              | Show full dependency tree without depth limits                       |
-| `--pack-destination <dir>`        | `--pack-destination <dir>`      | Directory where the `.tgz` archive is saved                          |
-
----
-
-## 🔍 Deep Dive: Special Handlers
-
-### 1. `npm init --scope=<org>`
-
-- **Problem:** `pnpm init` does not accept a `--scope` option.
-- **Solution in `mpnp`:** [src/converters/init.ts](src/converters/init.ts) executes `pnpm init` and registers a `PostAction`. Upon successful creation, it safely loads `package.json` and updates `"name": "@<org>/<clean-name>"`.
-
-### 2. `npm ci`
-
-- Maps strictly to `pnpm ci` (`pnpm clean` + `pnpm install --frozen-lockfile`) to enforce hermetic lockfile installs.
-
----
-
-## 🏗️ Architecture & Module Organization
-
-The codebase is split into modular layers:
-
-```
-src/
-├── types/          # Domain types: PackageManager (npm/pnpm enum), ParamKind, ExecutionContext
-├── core/
-│   ├── param.ts    # CommandParam abstraction (flags, values, positionals)
-│   ├── command.ts  # Command abstraction (immutable queries, mutations, serialization)
-│   ├── parser.ts   # CLI argument tokenizer (handles =, space-separated values, and --)
-│   ├── flags.ts    # Shared flag translation forwarder
-│   ├── converter.ts# CommandConverter interface
-│   ├── registry.ts # Central registry (commands, flag converters, drop rules, event handlers)
-│   └── executor.ts # Process executor (stdio: inherit, post-actions)
-├── converters/     # Domain handlers for complex command semantics
-│   ├── install.ts  # add vs install decision, lockfile-only enforcement
-│   ├── init.ts     # Initializer starters & scoped name post-actions
-│   ├── cache.ts    # Cache clean (prune), add (offline store), and status
-│   ├── patch.ts    # Patch commit & add subcommands
-│   ├── exec.ts     # Local exec vs remote dlx routing with flag forwarding
-│   └── approve-builds.ts # Script permission management & deny patterns
-├── config/
-│   └── versions.ts # Target compatibility versions for npm and pnpm
-└── cli/
-    ├── npm.ts      # Drop-in replacement entrypoint for npm
-    ├── npx.ts      # Drop-in replacement entrypoint for npx
-    └── mpnp.ts     # Diagnostic and inspection CLI (--explain, --version)
+```bash
+pnpm add -g @fatidian1/mpnp
 ```
 
----
-
-## 🚀 Usage & Diagnostics
-
-### Drop-in Shims
-
-When installed globally (`pnpm add -g @fatidian1/mpnp`), `mpnp` provides transparent binary shims via `package.json` `bin`:
-
-- `npm` – drop-in replacement forwarding all commands and flags to `pnpm`
-- `npx` – drop-in replacement forwarding to `pnpm dlx` or `pnpm exec`
-
-### Dry-run Command Inspection (`MPNP_DRY_RUN`)
-
-Inspect how any npm command will be converted without executing it by setting `MPNP_DRY_RUN=1`:
+Installs `npm` and `npx` shims into your global `pnpm` bin directory. Inspect any translation without executing it via `MPNP_DRY_RUN=1`:
 
 ```bash
 MPNP_DRY_RUN=1 npm install lodash -D
-# Output: [mpnp dry-run] pnpm add lodash -D
+# [mpnp dry-run] pnpm add lodash -D
 
 MPNP_DRY_RUN=1 npm ci --omit=dev
-# Output: [mpnp dry-run] pnpm install --prod --frozen-lockfile
+# [mpnp dry-run] pnpm ci --prod
+
+MPNP_DRY_RUN=1 npm explain react-native-vector-icons --json --force
+# [mpnp dry-run] pnpm why react-native-vector-icons --json
 ```
 
----
+## Non-Trivial Command Mappings
 
-## 🛠️ Development & Quality Scripts
+| npm Command / Aliases                                   | Translation / Behavior                                                                                  |
+| :------------------------------------------------------ | :------------------------------------------------------------------------------------------------------ |
+| `install`, `i`, `add`, typo aliases                     | `pnpm add <pkgs>` with arguments; `pnpm install` without arguments                                      |
+| `ci`, `clean-install`, `ic`, `install-clean`            | `pnpm ci`                                                                                               |
+| `uninstall`, `rm`, `r`, `remove`, `un`, `unlink`        | `pnpm remove <pkgs>`; standalone `npm unlink` (no args) -> `pnpm unlink`                                |
+| `explain`, `why`                                        | `pnpm why`                                                                                              |
+| `list`, `ls`, `ll`, `la`                                | `pnpm list`; `ll`/`la` add `--long`; `--all`/`-a` -> `--depth=Infinity`                                 |
+| `link`, `ln`                                            | `pnpm link`; adds `--global` when invoked without positional args                                       |
+| `dedupe`, `find-dupes`, `ddp`                           | `pnpm dedupe` (`--dry-run` -> `--check`)                                                                |
+| `audit` (`audit fix`)                                   | `pnpm audit` (`fix` positional converted to `--fix`)                                                    |
+| `init`, `create`, `innit`                               | `pnpm init` / `pnpm create <starter>`; `--scope=<org>` patches `package.json` `name` via `PostAction`   |
+| `exec`, `x` / `npx`                                     | `npm exec`/`x`: local `pnpm exec`; `npx`: `pnpm dlx` by default, `pnpm exec` with `--no-install`        |
+| `diff`                                                  | `git diff` (`-U`, `-w`, `--stat`, `--name-only`) to avoid collision with `/usr/bin/diff`                |
+| `explore <pkg> [cmd]`                                   | Resolves `node_modules/<pkg>` and runs command or interactive subshell                                  |
+| `install-test` (`it`), `install-ci-test` (`cit`, `sit`) | Sequential `pnpm add` + `pnpm test` / `pnpm ci` + `pnpm test`, or direct `pnpm install-test`            |
+| `query <selector>`                                      | Reads lockfile natively via `@pnpm/napi` (`filterLockfileByImporters`) and outputs JSON                 |
+| `cache clean\|add\|ls`                                  | `pnpm store prune\|add\|status`                                                                         |
+| `patch [add] <pkg>`, `patch commit\|patch-commit <dir>` | `pnpm patch <pkg>`, `pnpm patch-commit <dir>`                                                           |
+| `approve-scripts`, `deny-scripts`, `approve-builds`     | `pnpm approve-builds` (`deny <pkg>` -> `!<pkg>`)                                                        |
+| `version` (`verison`)                                   | Standalone prints `{ project, npm, pnpm, ...process.versions }` JSON; with args forwards `pnpm version` |
+| `sbom`                                                  | `pnpm sbom` (`--sbom-type` -> `--sbom-format`, defaults to `spdx`)                                      |
+| `run`, `run-script`, `rum`, `urn`, `test`, `t`, `tst`   | Normalized to `pnpm run` / `pnpm test`; `start`, `stop`, `restart` forwarded as-is                      |
+| `trust`, `org`, `ogr`, `help-search`                    | Blocked fast-fail (exit `1`) to prevent invoking unrelated host binaries (e.g. `/usr/bin/trust`)        |
 
-Fast builds with Rolldown (`tsdown`) and instant linting/formatting via OXC (`oxlint`, `oxfmt`):
+1:1 passthrough and alias commands: `outdated`, `prune`, `pkg`, `edit`, `pack`, `update` (`up`/`upgrade`/`u`), `view` (`info`/`show`/`v`), `search` (`s`/`se`/`find`), `owner` (`author`), `docs` (`home`), `bugs` (`issues`), `rebuild` (`rb`), `config` (`c`), `dist-tag` (`dist-tags`), `root`, `prefix`, `bin`, `publish`, `unpublish`, `help`, plus unrecognized npm subcommands forwarded verbatim.
+
+## Flag Translations
+
+Value-taking npm flags are extracted at build/test time from `@npmcli/config` via `#flags` ([flags.config.ts](flags.config.ts)) so the parser never guesses flag arity.
+
+| npm Flag                                                                                      | pnpm Target / Action                                                                                                                                              |
+| :-------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `-w <name>`, `--workspace=<name>`                                                             | `--filter=<name>` (or `--filter`)                                                                                                                                 |
+| `-ws`, `--workspaces`                                                                         | `-r`                                                                                                                                                              |
+| `--prefix <dir>`                                                                              | `-C=<dir>` (or `-C`)                                                                                                                                              |
+| `--cache <dir>`                                                                               | `--cache-dir=<dir>` (or `--cache-dir`)                                                                                                                            |
+| `--searchlimit <n>`                                                                           | `--search-limit=<n>` (or `--search-limit`)                                                                                                                        |
+| `--package-lock-only`                                                                         | `--lockfile-only`                                                                                                                                                 |
+| `--legacy-peer-deps`                                                                          | `--no-strict-peer-dependencies`                                                                                                                                   |
+| `--production`, `--omit=dev`                                                                  | `--prod`                                                                                                                                                          |
+| `--omit=optional`                                                                             | `--no-optional`                                                                                                                                                   |
+| `--save-dev`, `--save-optional`                                                               | `-D`, `-O`                                                                                                                                                        |
+| `--save-exact`                                                                                | `-E`                                                                                                                                                              |
+| `-q`, `--quiet` / `--verbose`                                                                 | `--loglevel=warn` / `--loglevel=debug`                                                                                                                            |
+| `-f`, `--force`                                                                               | Dropped globally; kept as `--force` (`install`, `ci`, `publish`, `unpublish`, `install-test`, `install-ci-test`), `--yes` (`init`), `--no-git-checks` (`version`) |
+| `-S`, `--save`, `--[no-]fund`, `--[no-]audit`, `--[no-]update-notifier`, `--[no-]description` | Dropped globally                                                                                                                                                  |
+
+## Structure
+
+```
+flags.config.ts       # Build-time extraction of npm flags expecting a value
+src/
+├── cli/              # npm.ts & npx.ts binary entrypoints
+├── config/           # Version targets sourced from #pkg
+├── core/             # Parser, Command/CommandParam, CommandBuilder, ConverterRegistry, executor, defaults
+├── converters/       # Domain command handlers & @pnpm/napi lockfile query
+└── types/            # Shared enums and conversion/execution contracts
+```
+
+## Scripts
 
 ```bash
-pnpm build         # Bundle all entrypoints in ~50ms to dist/
-pnpm test          # Run unit tests in Vitest in ~80ms
-pnpm typecheck     # Verify types via tsc --noEmit
-pnpm lint          # Lint codebase with oxlint & oxlint-config-universe in ~40ms
-pnpm format        # Format codebase with oxfmt in ~5ms
-pnpm format:check  # Check formatting with oxfmt --check
-pnpm dep:check     # Analyze unused dependencies with knip
+pnpm test             # Vitest suite
+pnpm prepack          # Bundle dist/ + .d.mts via tsdown
+pnpm type:check       # tsc --noEmit
+pnpm lint             # oxlint
+pnpm format:check     # oxfmt --check
+pnpm dep:check        # knip
 ```
 
----
+## Contributing & License
 
-## 🤝 Contributing
+See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Contributions are welcome! Please check out [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, testing, and PR guidelines.
-
----
-
-## 💖 Funding & Sponsorship
-
-If you find `mpnp` useful, consider supporting its maintenance and development:
-
-- [GitHub Sponsors](https://github.com/sponsors/fatidian1)
-- [Buy Me a Coffee](https://buymeacoffee.com/fatidian1)
-
----
-
-## 📄 License
-
-MIT © [fatidian1](LICENSE)
+[GitHub Sponsors](https://github.com/sponsors/fatidian1) · [Buy Me a Coffee](https://buymeacoffee.com/fatidian1) · MIT © [fatidian1](LICENSE)
