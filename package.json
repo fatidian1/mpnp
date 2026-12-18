@@ -64,7 +64,7 @@
     "oxlint": "^1.97.0",
     "oxlint-config-universe": "^0.2.0",
     "tsdown": "^0.23.10",
-    "typescript": "7.1.0-beta",
+    "typescript": "7.1.0-dev.20261202.1",
     "vitest": "^5.1.2"
   },
   "engines": {
