@@ -57,7 +57,7 @@
   },
   "devDependencies": {
     "@npmcli/config": "^11.2.1",
-    "@types/node": "^22",
+    "@types/node": "^26",
     "knip": "^6.56.2",
     "npm": "12.2.3",
     "oxfmt": "^0.83.0",
