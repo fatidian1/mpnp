@@ -1,7 +1,7 @@
 {
   "$schema": "http://json.schemastore.org/package",
   "name": "@fatidian1/mpnp",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Transparent bridge translating npm commands and flags into high-performance pnpm equivalents",
   "keywords": [
     "bridge",
@@ -53,23 +53,23 @@
     "dep:check": "knip"
   },
   "dependencies": {
-    "@pnpm/napi": "^12.29.0"
+    "@pnpm/napi": "^12.30.1"
   },
   "devDependencies": {
     "@npmcli/config": "^11.2.1",
     "@types/node": "^22",
-    "knip": "^6.55.0",
+    "knip": "^6.56.2",
     "npm": "12.2.3",
-    "oxfmt": "^0.82.0",
-    "oxlint": "^1.97.0",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
     "oxlint-config-universe": "^0.2.0",
     "tsdown": "^0.23.10",
-    "typescript": "7.1.0-beta",
+    "typescript": "7.1.2",
     "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=22.0.0",
-    "pnpm": "^12.29.0"
+    "pnpm": "^12.30.1"
   },
-  "packageManager": "pnpm@12.29.0"
+  "packageManager": "pnpm@12.30.1"
 }

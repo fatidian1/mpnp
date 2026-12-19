@@ -17,10 +17,25 @@ export function handleApproveBuilds(
 
   if (command.name === 'install-scripts') {
     const subAction = positionals[0];
+    if (subAction === 'ls' || subAction === 'list') {
+      const remainingParams = command.params.filter((p) => !(p.isPositional && p.raw === subAction));
+      const translatedParams = translate(command.withParams(remainingParams));
+      return {
+        type: 'pnpm',
+        command: command
+          .withPM(PackageManager.PNPM)
+          .withName('permissions')
+          .withParams([
+            CommandParam.positional('list'),
+            CommandParam.longFlag('capability', 'build'),
+            ...translatedParams,
+          ]),
+      };
+    }
     if (subAction === 'deny') {
       isDeny = true;
       filteredParams = command.params.filter((p) => !(p.isPositional && p.raw === 'deny'));
-    } else if (subAction === 'approve' || subAction === 'ls' || subAction === 'list' || subAction === 'prune') {
+    } else if (subAction === 'approve' || subAction === 'prune') {
       filteredParams = command.params.filter((p) => !(p.isPositional && p.raw === subAction));
     }
   }

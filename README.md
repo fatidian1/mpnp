@@ -1,6 +1,6 @@
 # mpnp
 
-CLI bridge and TypeScript library translating `npm` and `npx` invocations into `pnpm` equivalents (`npm` `12.2.3` -> `pnpm` `^12.29.0`, Node `>=22`).
+CLI bridge and TypeScript library translating `npm` and `npx` invocations into `pnpm` equivalents (`npm` `12.2.3` -> `pnpm` `^12.30.1`, Node `>=22`).
 
 Targets are sourced from [package.json](package.json) and exposed via [src/config/index.ts](src/config/index.ts).
 
@@ -25,29 +25,29 @@ MPNP_DRY_RUN=1 npm explain react-native-vector-icons --json --force
 
 ## Non-Trivial Command Mappings
 
-| npm Command / Aliases                                   | Translation / Behavior                                                                                  |
-| :------------------------------------------------------ | :------------------------------------------------------------------------------------------------------ |
-| `install`, `i`, `add`, typo aliases                     | `pnpm add <pkgs>` with arguments; `pnpm install` without arguments                                      |
-| `ci`, `clean-install`, `ic`, `install-clean`            | `pnpm ci`                                                                                               |
-| `uninstall`, `rm`, `r`, `remove`, `un`, `unlink`        | `pnpm remove <pkgs>`; standalone `npm unlink` (no args) -> `pnpm unlink`                                |
-| `explain`, `why`                                        | `pnpm why`                                                                                              |
-| `list`, `ls`, `ll`, `la`                                | `pnpm list`; `ll`/`la` add `--long`; `--all`/`-a` -> `--depth=Infinity`                                 |
-| `link`, `ln`                                            | `pnpm link`; adds `--global` when invoked without positional args                                       |
-| `dedupe`, `find-dupes`, `ddp`                           | `pnpm dedupe` (`--dry-run` -> `--check`)                                                                |
-| `audit` (`audit fix`)                                   | `pnpm audit` (`fix` positional converted to `--fix`)                                                    |
-| `init`, `create`, `innit`                               | `pnpm init` / `pnpm create <starter>`; `--scope=<org>` patches `package.json` `name` via `PostAction`   |
-| `exec`, `x` / `npx`                                     | `npm exec`/`x`: local `pnpm exec`; `npx`: `pnpm dlx` by default, `pnpm exec` with `--no-install`        |
-| `diff`                                                  | `git diff` (`-U`, `-w`, `--stat`, `--name-only`) to avoid collision with `/usr/bin/diff`                |
-| `explore <pkg> [cmd]`                                   | Resolves `node_modules/<pkg>` and runs command or interactive subshell                                  |
-| `install-test` (`it`), `install-ci-test` (`cit`, `sit`) | Sequential `pnpm add` + `pnpm test` / `pnpm ci` + `pnpm test`, or direct `pnpm install-test`            |
-| `query <selector>`                                      | Reads lockfile natively via `@pnpm/napi` (`filterLockfileByImporters`) and outputs JSON                 |
-| `cache clean\|add\|ls`                                  | `pnpm store prune\|add\|status`                                                                         |
-| `patch [add] <pkg>`, `patch commit\|patch-commit <dir>` | `pnpm patch <pkg>`, `pnpm patch-commit <dir>`                                                           |
-| `approve-scripts`, `deny-scripts`, `approve-builds`     | `pnpm approve-builds` (`deny <pkg>` -> `!<pkg>`)                                                        |
-| `version` (`verison`)                                   | Standalone prints `{ project, npm, pnpm, ...process.versions }` JSON; with args forwards `pnpm version` |
-| `sbom`                                                  | `pnpm sbom` (`--sbom-type` -> `--sbom-format`, defaults to `spdx`)                                      |
-| `run`, `run-script`, `rum`, `urn`, `test`, `t`, `tst`   | Normalized to `pnpm run` / `pnpm test`; `start`, `stop`, `restart` forwarded as-is                      |
-| `trust`, `org`, `ogr`, `help-search`                    | Blocked fast-fail (exit `1`) to prevent invoking unrelated host binaries (e.g. `/usr/bin/trust`)        |
+| npm Command / Aliases                                                  | Translation / Behavior                                                                                                     |
+| :--------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------- |
+| `install`, `i`, `add`, typo aliases                                    | `pnpm add <pkgs>` with arguments; `pnpm install` without arguments                                                         |
+| `ci`, `clean-install`, `ic`, `install-clean`                           | `pnpm ci`                                                                                                                  |
+| `uninstall`, `rm`, `r`, `remove`, `un`, `unlink`                       | `pnpm remove <pkgs>`; standalone `npm unlink` (no args) -> `pnpm unlink`                                                   |
+| `explain`, `why`                                                       | `pnpm why`                                                                                                                 |
+| `list`, `ls`, `ll`, `la`                                               | `pnpm list`; `ll`/`la` add `--long`; `--all`/`-a` -> `--depth=Infinity`                                                    |
+| `link`, `ln`                                                           | `pnpm link`; adds `--global` when invoked without positional args                                                          |
+| `dedupe`, `find-dupes`, `ddp`                                          | `pnpm dedupe` (`--dry-run` -> `--check`)                                                                                   |
+| `audit` (`audit fix`)                                                  | `pnpm audit` (`fix` positional converted to `--fix`)                                                                       |
+| `init`, `create`, `innit`                                              | `pnpm init` / `pnpm create <starter>`; `--scope=<org>` patches `package.json` `name` via `PostAction`                      |
+| `exec`, `x` / `npx`                                                    | `npm exec`/`x`: local `pnpm exec`; `npx`: `pnpm dlx` by default, `pnpm exec` with `--no-install`                           |
+| `diff`                                                                 | `git diff` (`-U`, `-w`, `--stat`, `--name-only`) to avoid collision with `/usr/bin/diff`                                   |
+| `explore <pkg> [cmd]`                                                  | Resolves `node_modules/<pkg>` and runs command or interactive subshell                                                     |
+| `install-test` (`it`), `install-ci-test` (`cit`, `sit`)                | Sequential `pnpm add` + `pnpm test` / `pnpm ci` + `pnpm test`, or direct `pnpm install-test`                               |
+| `query <selector>`                                                     | Reads lockfile natively via `@pnpm/napi` (`filterLockfileByImporters`) and outputs JSON                                    |
+| `cache clean\|add\|ls`                                                 | `pnpm store prune\|add\|status`                                                                                            |
+| `patch [add] <pkg>`, `patch commit\|patch-commit <dir>`                | `pnpm patch <pkg>`, `pnpm patch-commit <dir>`                                                                              |
+| `approve-scripts`, `deny-scripts`, `approve-builds`, `install-scripts` | `pnpm approve-builds` (`deny <pkg>` -> `!<pkg>`); `install-scripts ls\|list` -> `pnpm permissions list --capability=build` |
+| `version` (`verison`)                                                  | Standalone prints `{ project, npm, pnpm, ...process.versions }` JSON; with args forwards `pnpm version`                    |
+| `sbom`                                                                 | `pnpm sbom` (`--sbom-type` -> `--sbom-format`, defaults to `spdx`)                                                         |
+| `run`, `run-script`, `rum`, `urn`, `test`, `t`, `tst`                  | Normalized to `pnpm run` / `pnpm test`; `start`, `stop`, `restart` forwarded as-is                                         |
+| `trust`, `org`, `ogr`, `help-search`                                   | Blocked fast-fail (exit `1`) to prevent invoking unrelated host binaries (e.g. `/usr/bin/trust`)                           |
 
 1:1 passthrough and alias commands: `outdated`, `prune`, `pkg`, `edit`, `pack`, `update` (`up`/`upgrade`/`u`), `view` (`info`/`show`/`v`), `search` (`s`/`se`/`find`), `owner` (`author`), `docs` (`home`), `bugs` (`issues`), `rebuild` (`rb`), `config` (`c`), `dist-tag` (`dist-tags`), `root`, `prefix`, `bin`, `publish`, `unpublish`, `help`, plus unrecognized npm subcommands forwarded verbatim.
 
