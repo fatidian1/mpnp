@@ -60,7 +60,7 @@
     "@types/node": "^22",
     "knip": "^6.56.2",
     "npm": "12.2.3",
-    "oxfmt": "^0.83.0",
+    "oxfmt": "^0.84.0",
     "oxlint": "^1.98.0",
     "oxlint-config-universe": "^0.2.0",
     "tsdown": "^0.23.10",
